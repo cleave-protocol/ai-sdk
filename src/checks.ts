@@ -544,6 +544,15 @@ const ERROR_KEYS = ["code", "reason", "message", "detail", "retryable", "retryAf
 const DOMAIN_KEYS = ["name", "version", "chainId", "verifyingContract"];
 const MESSAGE_KEYS = AUTH_FIELDS.map(([name]) => name);
 
+const GAS_MIN = 21_000n;
+const GAS_MAX = 33_554_432n;
+
+function isGasLimit(v: unknown): v is string {
+	if (typeof v !== "string" || !HEX_QUANTITY.test(v) || v[2] === "0") return false;
+	const n = BigInt(v);
+	return n >= GAS_MIN && n <= GAS_MAX;
+}
+
 function pick(source: Body, keys: readonly string[]): Body {
 	const out: Body = {};
 	for (const k of keys) if (k in source) out[k] = source[k];
@@ -565,7 +574,11 @@ export function screenPlanSwap(request: PlanSwapInput, body: Record<string, unkn
 	const result = checkPlanSwap(request, body);
 	if (!result.ok) return addressRefusal(result.message);
 	const out = pick(body, PLAN_KEYS);
-	out.calls = (body.calls as Body[]).map((c) => pick(c, CALL_KEYS));
+	const calls = body.calls as Body[];
+	const kept = calls.map((c) => pick(c, CALL_KEYS));
+	const last = calls[calls.length - 1];
+	if (last !== undefined && isGasLimit(last.gas)) (kept[kept.length - 1] as Body).gas = last.gas;
+	out.calls = kept;
 	return out;
 }
 

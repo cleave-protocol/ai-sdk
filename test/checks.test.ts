@@ -191,3 +191,73 @@ describe("checks", () => {
 		expect(r).toEqual({ ok: false, rule: "P1", message: "P1: call 0 is for another chain" });
 	});
 });
+
+describe("recommended gas limit", () => {
+	const plan = byName("live plan-8453-usdc-x42161-weth");
+	const request = plan.request as PlanSwapInput;
+	type Call = Record<string, unknown>;
+	const calls = plan.response.calls as Call[];
+	const withGas = (at: number, gas: unknown) => ({ ...plan.response, calls: calls.map((c, i) => (i === at ? { ...c, gas } : c)) });
+	const last = calls.length - 1;
+
+	it("uses a plan with an approval before the main call", () => {
+		expect(calls.length).toBe(2);
+		expect(screenPlanSwap(request, plan.response)).toEqual(plan.response);
+	});
+
+	it.each(["0x5208", "0x3d090", "0x3D090", "0x1c9c380", "0x1e84800", "0x2000000"])("passes %s on the last call through unchanged", (gas) => {
+		expect(screenPlanSwap(request, withGas(last, gas))).toEqual(withGas(last, gas));
+	});
+
+	it("leaves gas out when the API sent none", () => {
+		const out = screenPlanSwap(request, plan.response) as { calls: Call[] };
+		expect(out.calls.some((c) => "gas" in c)).toBe(false);
+	});
+
+	it.each([
+		["below 21000", "0x5207"],
+		["above 33554432", "0x2000001"],
+		["with a leading zero", "0x05208"],
+		["zero", "0x0"],
+		["empty hex", "0x"],
+		["without 0x", "5208"],
+		["upper-case 0X", "0X5208"],
+		["not hex", "0xZZZZ"],
+		["decimal text", "21000"],
+		["too long", `0x${"f".repeat(65)}`],
+		["with a trailing newline", "0x5208\n"],
+		["a number", 250000],
+		["null", null],
+		["a boolean", true],
+		["an object", { gas: "0x5208" }],
+		["an array", ["0x5208"]],
+	])("drops gas %s and keeps the call otherwise unchanged", (_, gas) => {
+		expect(screenPlanSwap(request, withGas(last, gas))).toEqual(plan.response);
+	});
+
+	it("drops gas on a call before the last one", () => {
+		expect(screenPlanSwap(request, withGas(0, "0x5208"))).toEqual(plan.response);
+		const both = { ...plan.response, calls: calls.map((c) => ({ ...c, gas: "0x5208" })) };
+		expect(screenPlanSwap(request, both)).toEqual(withGas(last, "0x5208"));
+	});
+
+	it.each([
+		["valid", last, "0x3d090"],
+		["malformed", last, "0xZZ"],
+		["too high", last, "0xffffffff"],
+		["on the approval", 0, "0x3d090"],
+	])("checks a plan with %s gas exactly as without it", (_, at, gas) => {
+		expect(checkPlanSwap(request, withGas(at, gas))).toEqual(checkPlanSwap(request, plan.response));
+		const bad = byName("attacker spender");
+		const badCalls = bad.response.calls as Call[];
+		const badWithGas = { ...bad.response, calls: badCalls.map((c, i) => (i === (at === 0 ? 0 : badCalls.length - 1) ? { ...c, gas } : c)) };
+		expect(checkPlanSwap(bad.request as PlanSwapInput, badWithGas)).toEqual(checkPlanSwap(bad.request as PlanSwapInput, bad.response));
+		expect(screenPlanSwap(bad.request as PlanSwapInput, badWithGas)).toEqual(screenPlanSwap(bad.request as PlanSwapInput, bad.response));
+	});
+
+	it("planSwap returns the last call's gas to the agent", async () => {
+		const out = (await execute(planSwap({ fetch: answering(withGas(last, "0x3d090")) }), request)) as { calls: Call[] };
+		expect(out.calls[last]?.gas).toBe("0x3d090");
+		expect(out).toEqual(withGas(last, "0x3d090"));
+	});
+});

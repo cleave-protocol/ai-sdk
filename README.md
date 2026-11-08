@@ -99,6 +99,8 @@ Field-by-field answers are documented at
 - They sign nothing; the only thing they send is a gas order the wallet
   has signed.
 - `planSwap` returns unsigned calls as `{ chainId, from, to, data, value }`.
+  The last call may also carry `gas`, an optional recommended gas limit in
+  hex.
 - `getGas` returns an offer with one USDC authorization to sign. Called
   again with that offer, the wallet and the wallet's signature, it passes
   the signed order to Cleave's relayer. That second call has
@@ -232,8 +234,8 @@ The main entry still needs `ai` and `zod`, installed as in
      `wallet` is passed.
    - An order from another chain needs `wallet` or `refundTo`. On one
      chain, a refund goes to `refundTo`, else `wallet`, else the recipient.
-   - `amount` is USDC with at most 6 decimals, from 2 to 50 USDC; gas
-     delivered on Ethereum needs at least 5 USDC.
+   - `amount` is USDC with at most 6 decimals, from 0.8 to 50 USDC; an
+     order paid or delivered on Ethereum needs at least 5 USDC.
 2. The order: `offer`, `wallet` and `signature`. The tool passes the
    signed order to Cleave's relayer.
 

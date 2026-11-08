@@ -5,6 +5,7 @@ import type { ModelMessage, ToolApprovalResponse } from "ai";
 import { MockLanguageModelV3 } from "ai/test";
 import { CleaveApiError, cleaveTools, findToken, getGas, planSwap, trackSwap } from "../src/index.js";
 import type { CleaveToolsOptions } from "../src/index.js";
+import { DESCRIPTIONS } from "../src/tools.js";
 
 const WALLET = "0x00000000000000000000000000000000000A11cE";
 const PROBES = (JSON.parse(readFileSync(new URL("./fixtures/vectors.json", import.meta.url), "utf8")) as { vectors: { name: string; request: Record<string, unknown>; response: Record<string, unknown> }[] }).vectors;
@@ -289,5 +290,33 @@ describe("getGas approval", () => {
 		const fetch = mockFetch(200, answer);
 		await generateText({ model: scriptedModel("getGas", order), tools: cleaveTools({ fetch, getGasApproval: false }), prompt: "go", stopWhen: isStepCount(3) });
 		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe("descriptions", () => {
+	const BACKEND = JSON.parse(readFileSync(new URL("./fixtures/backend_tool_texts.json", import.meta.url), "utf8")) as Record<"find_token" | "get_gas" | "plan_swap" | "track_swap", string>;
+	const REST_PLAN_EDITS: [string, string][] = [
+		["sets requiresConfirmation, and the connection's settings can turn either into a refusal.", "sets requiresConfirmation."],
+		["Limits set in the connection (a pinned wallet, a per-plan USD cap, listed tokens only) bound every argument.", "The token to receive must be on Cleave's token list."],
+	];
+
+	it("are the backend texts, with the two planSwap edits", () => {
+		expect(DESCRIPTIONS.trackSwap).toBe(BACKEND.track_swap);
+		expect(DESCRIPTIONS.findToken).toBe(BACKEND.find_token);
+		expect(DESCRIPTIONS.getGas).toBe(BACKEND.get_gas);
+		let plan = BACKEND.plan_swap;
+		for (const [from, to] of REST_PLAN_EDITS) {
+			expect(plan.split(from).length - 1).toBe(1);
+			plan = plan.replace(from, to);
+		}
+		expect(DESCRIPTIONS.planSwap).toBe(plan);
+	});
+
+	it("lead every tool description", () => {
+		const leads = (description: unknown, text: string) => typeof description === "string" && description.startsWith(text);
+		expect(leads(planSwap().description, DESCRIPTIONS.planSwap)).toBe(true);
+		expect(leads(trackSwap().description, DESCRIPTIONS.trackSwap)).toBe(true);
+		expect(leads(findToken().description, DESCRIPTIONS.findToken)).toBe(true);
+		expect(leads(getGas().description, DESCRIPTIONS.getGas)).toBe(true);
 	});
 });
