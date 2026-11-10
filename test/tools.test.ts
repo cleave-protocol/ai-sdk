@@ -312,6 +312,15 @@ describe("descriptions", () => {
 		expect(DESCRIPTIONS.planSwap).toBe(plan);
 	});
 
+	it("have the backend titles", () => {
+		const TITLES = JSON.parse(readFileSync(new URL("./fixtures/backend_tool_titles.json", import.meta.url), "utf8")) as Record<"find_token" | "get_gas" | "plan_swap" | "track_swap", string>;
+		expect(Object.keys(TITLES).sort()).toEqual(["find_token", "get_gas", "plan_swap", "track_swap"]);
+		expect(planSwap().title).toBe(TITLES.plan_swap);
+		expect(trackSwap().title).toBe(TITLES.track_swap);
+		expect(findToken().title).toBe(TITLES.find_token);
+		expect(getGas().title).toBe(TITLES.get_gas);
+	});
+
 	it("lead every tool description", () => {
 		const leads = (description: unknown, text: string) => typeof description === "string" && description.startsWith(text);
 		expect(leads(planSwap().description, DESCRIPTIONS.planSwap)).toBe(true);

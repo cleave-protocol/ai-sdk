@@ -80,7 +80,8 @@ A plan states its notices first, then the outcome kind, the costs charged
 by others, the expected time and `validUntil`. A `block` notice means no
 calls. A `warn` notice, or a recipient other than the wallet, sets
 `requiresConfirmation`. The token to receive must be on Cleave's token
-list.
+list. A fallback or refund in `receive` carries `guaranteed: false`: it is
+possible, not certain.
 
 Before any wallet signs, show the user the warnings, recipient, amounts
 and slippage, and get their confirmation. Do not raise slippage above the
@@ -115,11 +116,11 @@ this package:
 - `planSwap`: every call is on the planned chain and from the wallet. The
   last call goes to a listed contract and function that fits the route,
   sends to the planned chain and pays the requested recipient where its
-  calldata names one; refunds go to the wallet. Any call before it is an
-  approve of the sell token to that contract for exactly what the last
-  call pulls. For USDC and the chain's native or wrapped native coin, the
-  amount sold is the requested amount. The native value is what the
-  native amount sold and the rail's native messaging fee need.
+  calldata names one; a refund address it names is the wallet. Any call
+  before it is an approve of the sell token to that contract for exactly
+  what the last call pulls. For USDC and the chain's native or wrapped
+  native coin, the amount sold is the requested amount. The native value
+  is what the native amount sold and the rail's native messaging fee need.
 - `getGas`: the authorization is a USDC `ReceiveWithAuthorization` from
   the wallet on the paying chain. The order carries the requested amount,
   recipient and refund address, the pinned contracts, rail and fee
@@ -233,16 +234,20 @@ The main entry still needs `ai` and `zod`, installed as in
    - `typedData`, the USDC authorization to sign, comes back only when
      `wallet` is passed.
    - An order from another chain needs `wallet` or `refundTo`. On one
-     chain, a refund goes to `refundTo`, else `wallet`, else the recipient.
-   - `amount` is USDC with at most 6 decimals, from 0.8 to 50 USDC; an
-     order paid or delivered on Ethereum needs at least 5 USDC.
+     chain, the refund address in the order is `refundTo`, else `wallet`,
+     else the recipient.
+   - `amount` is USDC with at most 6 decimals, from 0.8 to 50 USDC, and
+     at least 5 USDC when Ethereum is the paying or receiving chain.
 2. The order: `offer`, `wallet` and `signature`. The tool passes the
    signed order to Cleave's relayer.
 
-An authorization that is never used never debits the wallet. Once an
-order is funded, follow `trackSwap` with its `requestId`
-(`g:<payChainId>:<orderHash>`) and report the status it gives; do not
-assume a refund.
+The offer carries `outcomeGuaranteed: false`, `terms`, `privacy` and
+`notice`, and a `receive.fallback` carries `guaranteed: false`; `getGas`
+returns them as the API sends them. The USDC authorization is set to end
+before the order deadline, and Cleave does not promise to submit it
+before then. Once an order is funded, follow `trackSwap` with its
+`requestId` (`g:<payChainId>:<orderHash>`) and report the status it
+gives; do not assume delivery or a refund.
 
 ### Approving a gas order
 

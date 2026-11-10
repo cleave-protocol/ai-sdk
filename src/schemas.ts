@@ -38,11 +38,11 @@ export const findTokenInput = z.strictObject({
 
 export const getGasInput = z.strictObject({
 	payChainId: chain("Chain id the USDC is paid on (first call)").optional(),
-	chainId: chain("Chain id the native coin is delivered on (first call)").optional(),
+	chainId: chain("Chain id the native coin is for (first call)").optional(),
 	recipient: address("Who receives the native coin (first call)").optional(),
 	amount: amount("USDC to pay, as a decimal string such as \"5\" (first call)").optional(),
 	wallet: address("The paying wallet; with it, the offer carries the authorization to sign. Required on the second call").optional(),
-	refundTo: address("Where a refund goes on the pay chain (first call)").optional(),
+	refundTo: address("The refund address on the pay chain (first call)").optional(),
 	offer: z.string().min(1).max(4096).describe("The offer string from the first call (second call)").optional(),
 	signature: z.string().regex(/^0x[0-9a-fA-F]+$/).describe("The wallet's signature of the offer's typedData (second call)").optional(),
 });

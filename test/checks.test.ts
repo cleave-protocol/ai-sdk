@@ -261,3 +261,44 @@ describe("recommended gas limit", () => {
 		expect(out).toEqual(withGas(last, "0x3d090"));
 	});
 });
+
+describe("terms fields", () => {
+	const TERMS = {
+		outcomeGuaranteed: false,
+		terms: "https://cleave.fi/terms",
+		privacy: "https://cleave.fi/privacy",
+		notice: "notice text",
+	};
+	type Body = Record<string, unknown>;
+	const unguaranteed = (receive: Body, keys: string[]) => ({ ...receive, ...Object.fromEntries(keys.map((k) => [k, { ...(receive[k] as Body), guaranteed: false }])) });
+
+	it("planSwap keeps guaranteed false on the fallback and the refund", async () => {
+		const v = byName("live plan-8453-usdc-x42161-weth");
+		const receive = v.response.receive as Body;
+		expect(receive.fallback).not.toBeNull();
+		expect(receive.refund).not.toBeNull();
+		const body = { ...v.response, receive: unguaranteed(receive, ["fallback", "refund"]) };
+		expect(checkPlanSwap(v.request as PlanSwapInput, body)).toEqual(checkPlanSwap(v.request as PlanSwapInput, v.response));
+		const out = screenPlanSwap(v.request as PlanSwapInput, body);
+		expect(out).toEqual(body);
+		expect((out.receive as { fallback: Body; refund: Body }).fallback.guaranteed).toBe(false);
+		expect((out.receive as { fallback: Body; refund: Body }).refund.guaranteed).toBe(false);
+		expect(await execute(planSwap({ fetch: answering(body) }), v.request)).toEqual(body);
+	});
+
+	it.each(["live gas-8453-x42161-recipient", "live gas-8453-same", "live final g-8453-same-nowallet"])("getGas keeps outcomeGuaranteed, terms, privacy, notice and guaranteed on %s", async (name) => {
+		const v = byName(name);
+		const receive = v.response.receive as Body;
+		const body = { ...v.response, ...TERMS, receive: "fallback" in receive ? unguaranteed(receive, ["fallback"]) : receive };
+		expect(checkGetGas(v.request as GetGasInput, body, v.context?.nowSec)).toEqual(checkGetGas(v.request as GetGasInput, v.response, v.context?.nowSec));
+		const out = screenGetGas(v.request as GetGasInput, body, v.context?.nowSec);
+		expect(out).toEqual(body);
+		for (const [k, value] of Object.entries(TERMS)) expect(out[k]).toBe(value);
+		if ("fallback" in receive) expect((out.receive as { fallback: Body }).fallback.guaranteed).toBe(false);
+		expect(await execute(getGas({ fetch: answering(body) }), v.request)).toEqual(body);
+	});
+
+	it("getGas covers an offer with a fallback", () => {
+		expect("fallback" in (byName("live gas-8453-x42161-recipient").response.receive as Body)).toBe(true);
+	});
+});

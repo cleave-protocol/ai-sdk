@@ -538,7 +538,7 @@ export function checkGetGas(request: GetGasInput, body: Record<string, unknown>,
 
 const PLAN_KEYS = ["requestId", "blocked", "requiresConfirmation", "route", "send", "pullsAtMost", "receive", "fees", "notices", "quotedAt", "validUntil", "calls", "next"];
 const CALL_KEYS = ["chainId", "from", "to", "data", "value"];
-const OFFER_KEYS = ["offer", "kind", "payChainId", "chainId", "payTo", "factory", "template", "order", "blob", "hubs", "message", "orderHash", "outcome", "pay", "fee", "receive", "deadline", "refundTo", "typedData", "etaSec", "verify"];
+const OFFER_KEYS = ["offer", "kind", "payChainId", "chainId", "payTo", "factory", "template", "order", "blob", "hubs", "message", "orderHash", "outcome", "outcomeGuaranteed", "pay", "fee", "receive", "deadline", "refundTo", "typedData", "etaSec", "verify", "terms", "privacy", "notice"];
 const SUBMIT_KEYS = ["requestId", "state", "payTo", "deadline"];
 const ERROR_KEYS = ["code", "reason", "message", "detail", "retryable", "retryAfterSec", "suggestion", "notices"];
 const DOMAIN_KEYS = ["name", "version", "chainId", "verifyingContract"];

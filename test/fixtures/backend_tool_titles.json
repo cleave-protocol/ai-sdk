@@ -1,0 +1,6 @@
+{
+  "find_token": "Find a token's contract address",
+  "get_gas": "Order native gas with USDC",
+  "plan_swap": "Plan a swap, bridge or gas top-up",
+  "track_swap": "Track a planned swap or transfer"
+}
