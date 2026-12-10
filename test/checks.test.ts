@@ -46,6 +46,23 @@ const SIGNATURES: Record<string, string> = {
 	depositNative: "depositNative(address,address,bytes32,address,uint256,bytes32,uint256,uint256,bytes32,uint32,uint32,uint32,bytes)",
 };
 const SPOKE_DEPOSIT = "deposit(bytes32,bytes32,bytes32,bytes32,uint256,uint256,uint256,bytes32,uint32,uint32,uint32,bytes)";
+const cloneCode = (template: string) => `3d602d80600a3d3981f3363d3d373d3d3d363d73${template.slice(2).toLowerCase()}5af43d82803e903d91602b57fd5bf3`;
+const SWAP_FIELDS: readonly [string, "address" | "bytes32" | "uint"][] = [
+	["chainId", "uint"],
+	["token", "address"],
+	["shell", "address"],
+	["amount", "uint"],
+	["fee", "uint"],
+	["feeRecipient", "address"],
+	["maxProtocolFeeBps", "uint"],
+	["refundTo", "address"],
+	["recipient", "address"],
+	["minOut", "uint"],
+	["deadline", "uint"],
+	["quoteId", "bytes32"],
+];
+const backendTemplates = JSON.parse(readFileSync(new URL("./fixtures/backend_gas_templates.json", import.meta.url), "utf8")) as { version: string; chains: Record<string, { order_factory: string; order_templates_same_chain: unknown[] }> };
+const liveV2 = JSON.parse(readFileSync(new URL("./fixtures/gas_v2_live.json", import.meta.url), "utf8")) as { chains: Record<string, { order: Record<string, string>; templateHash: string; payTo: string }> };
 
 describe("shared vectors", () => {
 	it("cover every rule, live probes and the pinned table version", () => {
@@ -74,12 +91,75 @@ describe("refusal messages", () => {
 	});
 });
 
+describe("same-chain gas templates", () => {
+	const gas = (v: Vector) => checkGetGas(v.request as GetGasInput, v.response, v.context?.nowSec);
+	const V1 = ALLOWLIST.gas.swap[0].template;
+	const V2 = ALLOWLIST.gas.swap[1].template;
+
+	it("accepts the backend's v1 and v2 offers on every v2 chain, with and without a wallet", () => {
+		for (const id of ["1", "10", "137", "8453", "42161"]) {
+			for (const [version, template] of [["v1", V1], ["v2", V2]] as const) {
+				const v = byName(`backend ${version} gas-${id}-same`);
+				expect(v.response.template).toBe(template);
+				expect(gas(v), v.name).toEqual({ ok: true });
+			}
+		}
+		for (const name of ["backend v1 gas-8453-same-nowallet", "backend v2 gas-8453-same-nowallet"]) expect(gas(byName(name)), name).toEqual({ ok: true });
+	});
+
+	it.each([
+		["swap offer naming the cross-chain template", "G3: the template is not the pinned one"],
+		["swap offer naming an unknown template", "G3: the template is not the pinned one"],
+		["cross-chain offer naming the v2 swap template", "G3: the template is not the pinned one"],
+		["v2 offer hashed with the v1 tag", "G4: orderHash does not match the order"],
+		["v1 offer hashed with the v2 tag", "G4: orderHash does not match the order"],
+		["v1 offer relabelled with the v2 template", "G4: orderHash does not match the order"],
+		["v2 offer relabelled with the v1 template", "G4: orderHash does not match the order"],
+		["v2 offer paid to the v1 clone", "G4: payTo does not match the order"],
+		["v1 offer paid to the v2 clone", "G4: payTo does not match the order"],
+	])("%s", (name, message) => {
+		expect(gas(byName(name))).toEqual({ ok: false, rule: message.slice(0, 2), message });
+	});
+
+	it("recomputes a v2 offer's payTo: any other payment address fails G4", () => {
+		const v = byName("backend v2 gas-8453-same-nowallet");
+		const payTo = v.response.payTo as string;
+		const other = `${payTo.slice(0, -1)}${payTo.endsWith("0") ? "1" : "0"}`;
+		expect(gas({ ...v, response: { ...v.response, payTo: other } })).toEqual({ ok: false, rule: "G4", message: "G4: payTo does not match the order" });
+	});
+});
+
 describe("pinned allowlist", () => {
-	it("recomputes both clone init code hashes from the templates", () => {
-		for (const kind of ["swap", "cross_chain"] as const) {
-			const spec = ALLOWLIST.gas[kind];
-			const code = `3d602d80600a3d3981f3363d3d373d3d3d363d73${spec.template.slice(2).toLowerCase()}5af43d82803e903d91602b57fd5bf3`;
-			expect(keccak(hex(code))).toBe(spec.initCodeHash);
+	it("recomputes every clone init code hash from its template", () => {
+		const specs = [...ALLOWLIST.gas.swap, ALLOWLIST.gas.cross_chain];
+		expect(specs).toHaveLength(3);
+		for (const spec of specs) expect(keccak(hex(cloneCode(spec.template))), spec.template).toBe(spec.initCodeHash);
+		expect(ALLOWLIST.gas.swap[1].initCodeHash).toBe("0x357e2d0fbd691e3c9e3173c3bf9402cfda5925a395aa29665d2e4f56de644116");
+	});
+
+	it("pins the backend's v2 release: the v1 and v2 same-chain templates with their order-hash tags, on every gas pay chain", () => {
+		const swap = ALLOWLIST.gas.swap.map((s) => ({ version: s.version, template: s.template, orderHashTag: s.versionTag }));
+		expect(backendTemplates.version).toBe("v2");
+		expect(Object.keys(backendTemplates.chains).sort()).toEqual(Object.entries(ALLOWLIST.chains).filter(([, c]) => c.gasPay !== null).map(([id]) => id).sort());
+		for (const pay of Object.values(backendTemplates.chains)) {
+			expect(pay.order_factory).toBe(ALLOWLIST.gas.factory);
+			expect(pay.order_templates_same_chain).toEqual(swap);
+		}
+		for (const s of ALLOWLIST.gas.swap) expect(s.versionTag).toBe(keccak(`cleave.gas.swap.v${s.version}`));
+	});
+
+	it("recomputes the live v2 template's order hash and the backend's v2 payTo on every v2 chain", () => {
+		const v2 = ALLOWLIST.gas.swap[1];
+		expect(Object.keys(liveV2.chains).sort()).toEqual(["1", "10", "137", "42161", "8453"]);
+		for (const [id, c] of Object.entries(liveV2.chains)) {
+			const words = SWAP_FIELDS.map(([name, type]) => {
+				const value = c.order[name] as string;
+				return type === "address" ? value.slice(2).toLowerCase().padStart(64, "0") : type === "bytes32" ? value.slice(2) : BigInt(value).toString(16).padStart(64, "0");
+			}).join("");
+			const hash = keccak(hex(`${v2.versionTag}${words}`));
+			expect(hash, id).toBe(c.templateHash);
+			const payTo = `0x${keccak(hex(`0xff${ALLOWLIST.gas.factory.slice(2)}${hash.slice(2)}${v2.initCodeHash.slice(2)}`)).slice(26)}`;
+			expect(payTo, id).toBe(c.payTo.toLowerCase());
 		}
 	});
 

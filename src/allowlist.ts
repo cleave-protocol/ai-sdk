@@ -1,5 +1,5 @@
 export const ALLOWLIST = {
-	"version": "2026-11-02.5",
+	"version": "2026-12-10.1",
 	"nativeSentinel": "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE",
 	"acrossHandler": "0x0F7Ae28dE1C8532170AD4ee566B5801485c13a0E",
 	"referral": {
@@ -10,11 +10,20 @@ export const ALLOWLIST = {
 	"gas": {
 		"factory": "0x129f934211510b8C0Ac0ef07366f5dba92477c36",
 		"feeRecipient": "0x94a58bf17B32521259F5Ce5A9aa27Ee4a056323B",
-		"swap": {
-			"template": "0x122d0a1e55d6Cd966c906AB27C4C74e7a3B9eD79",
-			"versionTag": "0x9744c579ec32e4534ef3d6f2e0b49f87a1a014cc10f07a491df0e2ad2272dcc4",
-			"initCodeHash": "0xc76e4cbffcdff814308300ace2e74aca62fff95bb80571c64768e66352297672"
-		},
+		"swap": [
+			{
+				"version": 1,
+				"template": "0x122d0a1e55d6Cd966c906AB27C4C74e7a3B9eD79",
+				"versionTag": "0x9744c579ec32e4534ef3d6f2e0b49f87a1a014cc10f07a491df0e2ad2272dcc4",
+				"initCodeHash": "0xc76e4cbffcdff814308300ace2e74aca62fff95bb80571c64768e66352297672"
+			},
+			{
+				"version": 2,
+				"template": "0x7a807e063E965Ab66B9A764B4266960fB2A3602e",
+				"versionTag": "0x29a196486a51db544e336ad5210e8e5c9b0518ee7b137a3e428302377f717f4a",
+				"initCodeHash": "0x357e2d0fbd691e3c9e3173c3bf9402cfda5925a395aa29665d2e4f56de644116"
+			}
+		],
 		"cross_chain": {
 			"template": "0x9484F3f4930C0eF1b573a7062BAfF37E451f9035",
 			"versionTag": "0x3ecb2a726296395d5f34da76ea67f3d19c3d2970e1d33a394f758a7fcc87a008",

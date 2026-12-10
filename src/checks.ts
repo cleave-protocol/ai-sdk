@@ -53,6 +53,15 @@ const FACTORY = low(ALLOWLIST.gas.factory);
 const FEE_RECIPIENT = low(ALLOWLIST.gas.feeRecipient);
 const ZERO_ADDRESS = `0x${"0".repeat(40)}`;
 
+interface GasSpec {
+	readonly template: string;
+	readonly versionTag: string;
+	readonly initCodeHash: string;
+}
+
+const SWAP_SPECS: readonly GasSpec[] = ALLOWLIST.gas.swap;
+const CROSS_CHAIN_SPECS: readonly GasSpec[] = [ALLOWLIST.gas.cross_chain];
+
 const CHAINS = new Map<number, Chain>(
 	Object.entries(ALLOWLIST.chains as Record<string, ChainEntry>).map(([id, c]) => [
 		Number(id),
@@ -502,9 +511,9 @@ export function checkGetGas(request: GetGasInput, body: Record<string, unknown>,
 		at("G3");
 		if (body.kind !== (swap ? "swap" : "cross_chain")) fail("G3", "the order is of another kind");
 		if (body.payChainId !== payChainId || body.chainId !== chainId) fail("G3", "the offer is for other chains");
-		const spec = swap ? ALLOWLIST.gas.swap : ALLOWLIST.gas.cross_chain;
 		if (address(body.factory, "G3", "factory") !== FACTORY) fail("G3", "the factory is not the pinned one");
-		if (address(body.template, "G3", "template") !== low(spec.template)) fail("G3", "the template is not the pinned one");
+		const template = address(body.template, "G3", "template");
+		const spec = (swap ? SWAP_SPECS : CROSS_CHAIN_SPECS).find((s) => low(s.template) === template) ?? fail("G3", "the template is not the pinned one");
 		const pinned = (name: string, want: string) => {
 			if (address(order[name], "G3", `order.${name}`) !== want) fail("G3", `order.${name} is not the pinned one`);
 		};

@@ -1,0 +1,96 @@
+{
+	"source": "order and templateHash read from the live v2 template on 2026-12-10; payTo from the backend's clone address derivation",
+	"factory": "0x129f934211510b8C0Ac0ef07366f5dba92477c36",
+	"chains": {
+		"1": {
+			"order": {
+				"chainId": "1",
+				"token": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+				"shell": "0xed10296A4B2F4E51674E4dEdCA1f53Dd9e0259f4",
+				"amount": "20000000",
+				"fee": "2000000",
+				"feeRecipient": "0x00000000000000000000000000000000c1ea9a01",
+				"maxProtocolFeeBps": "0",
+				"refundTo": "0x00000000000000000000000000000000c1ea9a03",
+				"recipient": "0x00000000000000000000000000000000c1ea9a03",
+				"minOut": "12206018697608957",
+				"deadline": "1796911616",
+				"quoteId": "0x64e49d0668e22c96e44987847199cea2261fa641a51556226b7a6a3d7e5d847f"
+			},
+			"templateHash": "0x384ba020c632818425624eac716eed9a97591ae8c694f656ea33a5d107f3b009",
+			"payTo": "0x95D77A89c4cCc007764b99e98709dA39b65f739e"
+		},
+		"10": {
+			"order": {
+				"chainId": "10",
+				"token": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
+				"shell": "0xe46A542F395eB64d482BCf504c529cdb05D70878",
+				"amount": "10000000",
+				"fee": "100000",
+				"feeRecipient": "0x00000000000000000000000000000000c1ea9a01",
+				"maxProtocolFeeBps": "0",
+				"refundTo": "0x00000000000000000000000000000000c1ea9a03",
+				"recipient": "0x00000000000000000000000000000000c1ea9a03",
+				"minOut": "6711122597586178",
+				"deadline": "1796911598",
+				"quoteId": "0x98058b94d6cfe94ad3abe63fbb31287f6adbe66057df17b67acb5409dc7f4bd2"
+			},
+			"templateHash": "0x8a8ed408ab2d4dcf9e03520cae0b8d568a306c13cc4cfd84f48e942f932d652b",
+			"payTo": "0x7C31D890Bf16A495a0384615bEb92117bc502589"
+		},
+		"137": {
+			"order": {
+				"chainId": "137",
+				"token": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+				"shell": "0x02ED7CD8D60768797328B098ce0df2fa99db6f23",
+				"amount": "10000000",
+				"fee": "100000",
+				"feeRecipient": "0x00000000000000000000000000000000c1ea9a01",
+				"maxProtocolFeeBps": "0",
+				"refundTo": "0x00000000000000000000000000000000c1ea9a03",
+				"recipient": "0x00000000000000000000000000000000c1ea9a03",
+				"minOut": "158100113258323468820",
+				"deadline": "1796911610",
+				"quoteId": "0x8403b5cc245df11a5cdac79989086b971c99a6922853f6c72264a060c3f1c83a"
+			},
+			"templateHash": "0xa1c0c92f98a34ddd9ad20ec13ed040cf525ea2fb7814b638651b7f489bfe72cd",
+			"payTo": "0x1Bf0e935aAC07BF863664d1F4c0D20Ed12C25e42"
+		},
+		"8453": {
+			"order": {
+				"chainId": "8453",
+				"token": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+				"shell": "0x3A4569133c21013bbBc99a733FB891A7fffafD9a",
+				"amount": "10000000",
+				"fee": "100000",
+				"feeRecipient": "0x00000000000000000000000000000000c1ea9a01",
+				"maxProtocolFeeBps": "0",
+				"refundTo": "0x00000000000000000000000000000000c1ea9a03",
+				"recipient": "0x00000000000000000000000000000000c1ea9a03",
+				"minOut": "6710950133380936",
+				"deadline": "1796911586",
+				"quoteId": "0x72886ff9bb2963150aac993089ab0de5bde11b1165915616cc9978dc5207814d"
+			},
+			"templateHash": "0xc5436087052021bb675097fffcadcb4724876e467947e6a1de3b9f371752cb5d",
+			"payTo": "0x2401fA01841c1503306609F3A9C095F7e13Bdd30"
+		},
+		"42161": {
+			"order": {
+				"chainId": "42161",
+				"token": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+				"shell": "0x02ED7CD8D60768797328B098ce0df2fa99db6f23",
+				"amount": "10000000",
+				"fee": "100000",
+				"feeRecipient": "0x00000000000000000000000000000000c1ea9a01",
+				"maxProtocolFeeBps": "0",
+				"refundTo": "0x00000000000000000000000000000000c1ea9a03",
+				"recipient": "0x00000000000000000000000000000000c1ea9a03",
+				"minOut": "6712330442953953",
+				"deadline": "1796911604",
+				"quoteId": "0xafbac3f4952b49afe8d279660742a281676e6383a0a4f42ffd584b3244b493ae"
+			},
+			"templateHash": "0xcd39f5d9d10d8bcb87e3a44967df5af6da9ae08271f4e7cff589887b7875becd",
+			"payTo": "0x842f09490f13b7Ba097Cc4576B744Ef4156a4151"
+		}
+	}
+}

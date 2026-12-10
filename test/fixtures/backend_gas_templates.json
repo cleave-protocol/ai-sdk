@@ -1,0 +1,81 @@
+{
+	"source": "agent allowlist release v2, gasTopUp.pay by chain",
+	"version": "v2",
+	"chains": {
+		"1": {
+			"order_factory": "0x129f934211510b8C0Ac0ef07366f5dba92477c36",
+			"order_templates_same_chain": [
+				{
+					"version": 1,
+					"template": "0x122d0a1e55d6Cd966c906AB27C4C74e7a3B9eD79",
+					"orderHashTag": "0x9744c579ec32e4534ef3d6f2e0b49f87a1a014cc10f07a491df0e2ad2272dcc4"
+				},
+				{
+					"version": 2,
+					"template": "0x7a807e063E965Ab66B9A764B4266960fB2A3602e",
+					"orderHashTag": "0x29a196486a51db544e336ad5210e8e5c9b0518ee7b137a3e428302377f717f4a"
+				}
+			]
+		},
+		"10": {
+			"order_factory": "0x129f934211510b8C0Ac0ef07366f5dba92477c36",
+			"order_templates_same_chain": [
+				{
+					"version": 1,
+					"template": "0x122d0a1e55d6Cd966c906AB27C4C74e7a3B9eD79",
+					"orderHashTag": "0x9744c579ec32e4534ef3d6f2e0b49f87a1a014cc10f07a491df0e2ad2272dcc4"
+				},
+				{
+					"version": 2,
+					"template": "0x7a807e063E965Ab66B9A764B4266960fB2A3602e",
+					"orderHashTag": "0x29a196486a51db544e336ad5210e8e5c9b0518ee7b137a3e428302377f717f4a"
+				}
+			]
+		},
+		"137": {
+			"order_factory": "0x129f934211510b8C0Ac0ef07366f5dba92477c36",
+			"order_templates_same_chain": [
+				{
+					"version": 1,
+					"template": "0x122d0a1e55d6Cd966c906AB27C4C74e7a3B9eD79",
+					"orderHashTag": "0x9744c579ec32e4534ef3d6f2e0b49f87a1a014cc10f07a491df0e2ad2272dcc4"
+				},
+				{
+					"version": 2,
+					"template": "0x7a807e063E965Ab66B9A764B4266960fB2A3602e",
+					"orderHashTag": "0x29a196486a51db544e336ad5210e8e5c9b0518ee7b137a3e428302377f717f4a"
+				}
+			]
+		},
+		"8453": {
+			"order_factory": "0x129f934211510b8C0Ac0ef07366f5dba92477c36",
+			"order_templates_same_chain": [
+				{
+					"version": 1,
+					"template": "0x122d0a1e55d6Cd966c906AB27C4C74e7a3B9eD79",
+					"orderHashTag": "0x9744c579ec32e4534ef3d6f2e0b49f87a1a014cc10f07a491df0e2ad2272dcc4"
+				},
+				{
+					"version": 2,
+					"template": "0x7a807e063E965Ab66B9A764B4266960fB2A3602e",
+					"orderHashTag": "0x29a196486a51db544e336ad5210e8e5c9b0518ee7b137a3e428302377f717f4a"
+				}
+			]
+		},
+		"42161": {
+			"order_factory": "0x129f934211510b8C0Ac0ef07366f5dba92477c36",
+			"order_templates_same_chain": [
+				{
+					"version": 1,
+					"template": "0x122d0a1e55d6Cd966c906AB27C4C74e7a3B9eD79",
+					"orderHashTag": "0x9744c579ec32e4534ef3d6f2e0b49f87a1a014cc10f07a491df0e2ad2272dcc4"
+				},
+				{
+					"version": 2,
+					"template": "0x7a807e063E965Ab66B9A764B4266960fB2A3602e",
+					"orderHashTag": "0x29a196486a51db544e336ad5210e8e5c9b0518ee7b137a3e428302377f717f4a"
+				}
+			]
+		}
+	}
+}
